@@ -5,7 +5,7 @@ function Remove-Files {
 [Cmdletbinding()]
 Param(
   [string] $targetPath
-  , [string[]] $filters
+  , [string[]] $
 )
 ## ----------------------------------------------
 process{

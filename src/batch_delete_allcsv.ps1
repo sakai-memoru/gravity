@@ -1,4 +1,4 @@
-function Delete-DataInterchangeFolder {
+function Remove-DataFolder {
 param(
     [string]$bu
     , [string]$param2
@@ -22,14 +22,18 @@ begin{
 
     
     ### ----------------------------------------
-    ### Get Config (psd1)
+    ### initialize
     #
     if([string]::IsNullOrWhiteSpace($bu)) {
       $BU = $Env:BU_ID
     }
+    ### ----------------------------------------
+    ### initialize Write-Log
     #
     $logDirectory = Join-Path -Path $PSScriptRoot -ChildPath 'logs'
-    Initialize-Log -LogDirectory $logDirectory -logName 'DeleteAllCsv'
+    Initialize-Log -LogDirectory $logDirectory -logName 'RemoveAllCsv'
+    ### ----------------------------------------
+    ### get config
     #
     $configDirectory = Join-Path -Path $PSScriptRoot -ChildPath 'config' 
     $CONF = Import-ApplicationConfig `
@@ -42,9 +46,10 @@ begin{
     $CONF
 
     ### ----------------------------------------
-    ### config
+    ### set variable from config values
+    #
     $DebugPreference = $CONF.DebugMode
-    ###
+    #
     $backup_folder = $CONF.BackupFolder
     $target_folder = $CONF.TargetFolder
     # $param2
@@ -75,8 +80,5 @@ end{
 ## ==========================================
 ## debug
 echo "... start $(Get-Date -format 'yyMMdd HHmmss')"
-$param1 = "T01"
-$param2 = $param1
-Delete-DataInterchangeFolder
-## Delete-DataInterchangeFolder
+Remove-DataFolder
 echo "... end.. $(Get-Date -format 'yyMMdd HHmmss')"

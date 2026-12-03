@@ -26,7 +26,7 @@ process{
     Write-Debug "$backup_folder\$tdm_str"
   
     # remove files
-    Remove-Files -targetPath $target_folder - $filters
+    Remove-Files -targetPath $target_folder -filters $filters
     Write-Debug "... Finished removing csvs"
     Write-Debug $target_folder
 
