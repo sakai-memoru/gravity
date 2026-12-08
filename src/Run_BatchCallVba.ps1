@@ -170,4 +170,4 @@ $scriptBlock = [ScriptBlock]::Create($scriptText)
 Invoke-BatchRunner `
     -Config $Config `
     -BusinessUnit $BusinessUnit `
-    -Process $scriptBlock
+    -Process $scriptBlock2
