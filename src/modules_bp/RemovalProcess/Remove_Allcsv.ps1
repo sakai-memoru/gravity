@@ -1,10 +1,10 @@
 function Remove-AllCsv {
 [Cmdletbinding()]
 Param(
-  [string] $target_folder
-  , [string] $backup_folder
+  [string] $targetFolder
+  , [string] $backupFolder
   , [string[]] $filters
-  , [string] $tdm_str
+  , [string] $tdmStr
 )
 ## ----------------------------------------------
 begin {
@@ -16,19 +16,17 @@ begin {
 
 }
 process{
-    ## variables
-    [string[]]$filters = $CONF.TargetExtensions
     
     # Copy to backup folder
     # Copy-Folder $target_folder $backup_folder $tdm_str
-    Copy-Folder -fromPath $target_folder -toPath $backup_folder
+    Copy-Folder -fromPath $targetFolder -toPath $backupFolder
     Write-Debug "... Completed to backup"
-    Write-Debug "$backup_folder\$tdm_str"
+    Write-Debug "$backupFolder\$tdm_str"
   
     # remove files
-    Remove-Files -targetPath $target_folder -filters $filters
+    Remove-Files -targetPath $targetFolder -filters $filters
     Write-Debug "... Finished removing csvs"
-    Write-Debug $target_folder
+    Write-Debug $targetFolder
 
 }
 ## 

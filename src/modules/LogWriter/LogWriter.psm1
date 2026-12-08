@@ -57,12 +57,22 @@ function Write-Log {
         $Level,
         $Message
 
-    Add-Content `
-        -LiteralPath $script:LogFilePath `
-        -Value $logMessage `
-        -Encoding UTF8
-
-    Write-Information $logMessage
+    if($Level -eq 'DEBUG') {
+        if($DebugPreference -eq 'Continue') {
+            Add-Content `
+                -LiteralPath $script:LogFilePath `
+                -Value $logMessage `
+                -Encoding UTF8
+            Write-Debug $logMessage # [ ]FIXME
+        }
+    } else {
+        Add-Content `
+            -LiteralPath $script:LogFilePath `
+            -Value $logMessage `
+            -Encoding UTF8
+        Write-Information $logMessage # [ ]FIXME
+    }
+    
 }
 
 

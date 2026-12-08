@@ -4,76 +4,98 @@ param(
     [string]$Param2
 )
 
-$ErrorActionPreference = 'Stop'
-$InformationPreference = 'Continue'
-
-
 # ============================================================
-# Import Batch Runner
+# Import BatchModules
 # ============================================================
-$batchRunnerModulePath = Join-Path `
-    -Path $PSScriptRoot `
-    -ChildPath "modules\BatchRunner\BatchRunner.psm1"
-# $batchRunnerModulePath
-Import-Module $batchRunnerModulePath `
-    -Force `
-    -ErrorAction Stop
-
-
-# ============================================================
-# Import Modules
-# ============================================================
-Import-BatchModules `
-    -RootDirectory $PSScriptRoot `
-    -AdditionalModules @(
-        "modules_customed\validations\Validations.psm1"
-        "modules_bp\RemovalProcess\RemovalProcess.psm1"
+function Import-BatchModules {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$RootDirectory,
+        [string[]]$AdditionalModules
     )
 
+    foreach ($module in $AdditionalModules) {
+        $modulePath = Join-Path `
+            -Path $RootDirectory `
+            -ChildPath $module
+
+        Import-Module $modulePath `
+            -Force `
+            -ErrorAction Stop
+    }
+}
 
 # ============================================================
-# Batch Process
+# ScriptBlock: Batch Process
 # ============================================================
-
 $batchProcess = {
-
     param(
         $Config,
         $BusinessUnit
     )
-
-    Write-Log "## Main Process"
-
-    Write-Log `
-        -Level Debug `
-        -Message "Target: $($Config.TargetFolder)"
-
-    Write-Log `
-        -Level Debug `
-        -Message "Backup: $($Config.BackupFolder)"
-
+    Write-Log "## -------------------------------- ## Main Process Start."
+    #
     Remove-AllCsv `
-        -TargetFolder $Config.TargetFolder `
-        -BackupFolder $Config.BackupFolder `
-        -Filter $Config.TargetExtensions
-
-    Write-Log "## Main Process Completed"
+        -targetFolder $Config.TargetFolder `
+        -backupFolder $Config.BackupFolder `
+        -filters $Config.TargetExtensions
+    #
+    Write-Log "## -------------------------------- ## Main Process End..."
 }
 
 
+## --------------------------------------------------------- ## entry point
 # ============================================================
-# Run Batch
+# Constants
 # ============================================================
+$ErrorActionPreference = 'Stop'
+$InformationPreference = 'Continue' # 'SilentlyContinue'
+$ScriptName = $PSCommandPath
 $ConfigDirectory = Join-Path $PSScriptRoot "config"
 $LogDirectory = Join-Path $PSScriptRoot "logs"
 
-$ConfigDirectory
-$LogDirectory
+# ============================================================
+# Import modules
+# ============================================================
+Import-BatchModules `
+    -RootDirectory $PSScriptRoot `
+    -AdditionalModules @(
+        "modules\BatchRunner\BatchRunner.psm1"
+        "modules\LogWriter\LogWriter.psm1"
+        "modules\Configuration\Configuration.psm1"
+        "modules_customed\validations\Validations.psm1"
+        "modules_bp\RemovalProcess\RemovalProcess.psm1"
+    )
 
-Invoke-BatchRunner `
-    -ScriptName $PSCommandPath `
+# ----------------------------------------
+# Load Configuration
+# ----------------------------------------
+$config = Import-ApplicationConfig `
+    -ScriptName $ScriptName `
     -BusinessUnit $BusinessUnit `
-    -ConfigDirectory $ConfigDirectory `
+    -ConfigDirectory $ConfigDirectory
+
+Test-ApplicationConfig -Config $config | Out-Null
+
+$DebugPreference = $Config.DebugMode
+$LogName = $Config.LogPrefix
+
+# ----------------------------------------
+# Initialize Logging
+# ----------------------------------------
+Initialize-Log `
     -LogDirectory $LogDirectory `
-    -LogName "RemoveAllCsv" `
+    -LogName $LogName | Out-Null
+
+# ----------------------------------------
+# Batch Start...
+# ----------------------------------------
+ 
+# ============================================================
+# Run Batch
+# ============================================================
+Invoke-BatchRunner `
+    -Config $Config `
+    -BusinessUnit $BusinessUnit `
     -Process $batchProcess
