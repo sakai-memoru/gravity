@@ -28,18 +28,6 @@ function Invoke-BatchRunner {
         Write-Log "======================================== batch start."
         Write-Log "Script : $ScriptName"
         Write-Log "BU     : $BusinessUnit"
-        Write-Log `
-            -Level Debug `
-            -Message "Module: $($config.Module)"
-
-        Write-Log `
-            -Level Debug `
-            -Message "Target: $($Config.TargetFolder)"
-
-        Write-Log `
-            -Level Debug `
-            -Message "Backup: $($Config.BackupFolder)"
-
 
         ## Business Process 
         & $Process -config $Config -businessUnit $BusinessUnit

@@ -15,7 +15,7 @@
       "type": "PowerShell",
       "request": "launch",
       "script": "${file}",
-      "args": ['D01']
+      "args": []
     }
   ]
 }
